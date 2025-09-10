@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اكشط واربح 🎉</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f5f5f5;
+      margin: 0;
+      direction: rtl;
+    }
+    .card-container {
+      position: relative;
+      width: 320px;
+      height: 220px;
+      text-align: center;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      background: white;
+    }
+    .prize {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 20px;
+      font-weight: bold;
+      color: #2e7d32;
+      padding: 10px;
+      z-index: 1;
+    }
+    #scratchCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body>
+  <div class="card-container">
+    <div class="prize" id="prizeText">🎁 اكشط لمعرفة جائزتك!</div>
+    <canvas id="scratchCanvas"></canvas>
+  </div>
+
+  <script>
+    // قائمة الجوائز
+    const prizes = {
+      "food": "🍔 مبروك فطور مجاني من المقصف ب2 ريال",
+      "trip": "🚌 مبروك أول طالب يتسجل في أول رحلة مدرسية",
+      "playstation": "🎮 مبروك أول طالب يسجل في دوري البلايستيشن",
+      "sport": "⚽ مبروك فوزك تختار مع فصلك حصة رياضة",
+      "certificate": "📜 مبروك فزت بشهادة تكريم اطلبها من رائد النشاط باسمك",
+      "principal": "🏫 مبروك جائزتك من إدارة المدرسة",
+      "vice": "👨‍💼 مبروك جائزتك من وكيل المدرسة",
+      "activity": "🎉 مبروك جائزتك من النشاط الطلابي"
+    };
+
+    // قراءة الكود من الرابط
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get("prize");
+
+    // اختيار الجائزة
+    const prizeText = document.getElementById("prizeText");
+    if (code && prizes[code]) {
+      prizeText.textContent = prizes[code];
+    } else {
+      prizeText.textContent = "🎁 اكشط لمعرفة جائزتك!";
+    }
+
+    // الكشط
+    const canvas = document.getElementById("scratchCanvas");
+    const ctx = canvas.getContext("2d");
+    let isDrawing = false;
+
+    function resizeCanvas() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      ctx.fillStyle = "#b0bec5"; // لون الطبقة الفضية
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    function startDrawing(e) {
+      isDrawing = true;
+      draw(e);
+    }
+
+    function stopDrawing() {
+      isDrawing = false;
+      ctx.beginPath();
+    }
+
+    function draw(e) {
+      if (!isDrawing) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+      const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(x, y, 20, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    canvas.addEventListener("mousedown", startDrawing);
+    canvas.addEventListener("mouseup", stopDrawing);
+    canvas.addEventListener("mousemove", draw);
+
+    canvas.addEventListener("touchstart", startDrawing);
+    canvas.addEventListener("touchend", stopDrawing);
+    canvas.addEventListener("touchmove", draw);
+  </script>
+</body>
+</html>
